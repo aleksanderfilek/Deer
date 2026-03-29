@@ -53,3 +53,11 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Project
+bin/
+build/
+*.ted
+!resources/**/*.obj
+!third_party/**/*.dll
+!third_party/**/*.a

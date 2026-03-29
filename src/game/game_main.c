@@ -1,0 +1,56 @@
+#include "game_main.h"
+
+#include "test_state.h"
+
+#include "engine/engine.h"
+#include "engine/memory.h"
+
+SDL_AppResult game_init(void **appstate, int argc, char *argv[])
+{
+    Arena arena = arena_init(MB(10));
+    Engine *engine = arena_push(&arena, sizeof(Engine));
+    engine->arena = arena;
+    *appstate = engine;
+
+    const WindowConfig windowConfig = {
+        .title = "Deer",
+        .size = {1280, 720},
+        .minimumSize = {640, 480},
+        .backgroundColor = COLOR(0x21,0x21,0x21,0xFF),
+        .fullscreenEnabled = false
+    };
+
+    if(!engine_init(engine, &windowConfig))
+    {
+        return SDL_APP_FAILURE;
+    }
+
+    resource_manager_load_pack(&engine->resource_manager, "bin/P_Test.ted", guid_create("P_Test"), &engine->arena);
+
+    static const StateDefinition state_defs[] = {
+        STATE_DEFINITION(TestState, test_state_start, test_state_end, test_state_tick)
+    };
+    state_manager_set_definitions(&engine->state_manager, sizeof(state_defs)/sizeof(StateDefinition), state_defs);
+    state_manager_set_next_state(&engine->state_manager, 0);
+
+    return SDL_APP_CONTINUE;
+}
+
+SDL_AppResult game_update(void *appstate)
+{
+    Engine *engine = (Engine*)appstate;
+    return engine_update(engine);
+}
+
+SDL_AppResult game_handle_event(void *appstate, SDL_Event *event)
+{
+    Engine *engine = (Engine*)appstate;
+    engine_handle_event(engine, event);
+    return SDL_APP_CONTINUE;
+}
+
+void game_quit(void *appstate, SDL_AppResult result)
+{
+    Engine *engine = (Engine*)appstate;
+    arena_destroy(&engine->arena);
+}
