@@ -15,6 +15,11 @@ void test_state_start(State *state)
         &state->engine->resource_manager,
         guid_create("M_Plane"));
     assert(test_state->mesh != 0);
+
+    test_state->texture = resource_manager_find(
+        &state->engine->resource_manager,
+        guid_create("T_Szafka"));
+    assert(test_state->texture != 0);
 }
 
 void test_state_end(State *state)
@@ -29,6 +34,7 @@ void test_state_tick(State *state, const float elapsedSeconds)
     RenderCmd cmd;
     cmd.shader = test_state->shader;
     cmd.mesh = test_state->mesh;
+    cmd.texture = test_state->texture;
     cmd.count = 1;
     RenderInstanceData instance = {
         .position = Vec2f_Zero,

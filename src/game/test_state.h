@@ -6,6 +6,7 @@
 
 typedef struct Shader Shader;
 typedef struct Mesh Mesh;
+typedef struct Texture Texture;
 
 typedef struct TestState
 {
@@ -14,6 +15,7 @@ typedef struct TestState
     Renderer renderer;
     Shader *shader;
     Mesh *mesh;
+    Texture *texture;
 } TestState;
 
 void test_state_start(State *state);
