@@ -118,6 +118,8 @@ void renderer_render(Renderer *renderer)
             texture_bind(cmd->texture, 0);
         }
 
+        // TODO: add batching multiple RenderCmd if shader, mesh, texture are the same
+
         uint32_t renderCount = cmd->count;
         while(renderCount > 0)
         {
