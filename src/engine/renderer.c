@@ -9,18 +9,19 @@
 
 #include <assert.h>
 
-void renderer_init(Renderer *renderer, Arena *arena, const uint32_t instance_buffer_capacity)
+void renderer_init(Renderer *renderer, Arena *arena, const uint32_t instance_data_size, const uint32_t instance_buffer_capacity)
 {
     assert(renderer != 0);
 
     renderer->arena = arena;
     renderer->instance_buffer_capacity = instance_buffer_capacity;
+    renderer->instance_data_size = instance_data_size;
     renderer->cmd_head = 0;
     renderer->cmd_tail = 0;
 
     glCreateBuffers(1, &renderer->instance_buffer_id);
     glCheckError();
-    glNamedBufferStorage(renderer->instance_buffer_id, sizeof(RenderInstanceData) * instance_buffer_capacity, 0, GL_DYNAMIC_STORAGE_BIT);
+    glNamedBufferStorage(renderer->instance_buffer_id, instance_data_size * instance_buffer_capacity, 0, GL_DYNAMIC_STORAGE_BIT);
     glCheckError();
 }
 
@@ -88,9 +89,9 @@ static void sort_cmds(Renderer* renderer)
     }
 }
 
-static void update_instance_data(const uint32_t instance_buffer_id, const uint32_t count, const RenderInstanceData* data)
+static void update_instance_data(const uint32_t instance_buffer_id, const uint32_t count, const void* data, const uint32_t instance_data_size)
 {
-    glNamedBufferSubData(instance_buffer_id, 0, sizeof(RenderInstanceData) * count, data);
+    glNamedBufferSubData(instance_buffer_id, 0, instance_data_size * count, data);
     glCheckError();
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, SSBO_INDEX_PER_OBJECT_DATA, instance_buffer_id);
     glCheckError();
@@ -121,7 +122,8 @@ void renderer_render(Renderer *renderer)
         while(renderCount > 0)
         {
             const uint32_t current_render_count = min(renderer->instance_buffer_capacity, renderCount);
-            update_instance_data(renderer->instance_buffer_id, current_render_count, cmd->data + cmd->count - renderCount);
+            const uint32_t data_offset = (cmd->count - renderCount) * renderer->instance_data_size;
+            update_instance_data(renderer->instance_buffer_id, current_render_count, cmd->data + data_offset, renderer->instance_data_size);
 
             glBindVertexArray(cmd->mesh->vao);
             glCheckError();
