@@ -41,6 +41,8 @@ RenderTarget render_target_create(const Vec2i size, const bool enable_depth_buff
         glCheckError();
     }
 
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);   
+
     return (RenderTarget){
         .buffer_id = buffer_id,
         .texture_id = texture_id,
@@ -62,6 +64,17 @@ void render_target_destroy(RenderTarget *render_target)
     glDeleteFramebuffers(1, &render_target->depth_buffer_id);
 
     memset(render_target, 0, sizeof(RenderTarget));
+}
+
+void render_target_resize(RenderTarget *render_target, const Vec2i size)
+{
+    assert(render_target != 0);
+    assert(size.x > 0 && size.y > 0);
+
+    const bool depth_buffer_enabled = render_target->depth_buffer_id > 0;
+
+    render_target_destroy(render_target);
+    *render_target = render_target_create(size, depth_buffer_enabled);
 }
 
 void render_target_bind(const RenderTarget *render_target)
@@ -103,7 +116,7 @@ void render_target_blit_buffer(const RenderTarget *render_target, const uint32_t
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-void render_target_clear(RenderTarget *render_target)
+void render_target_clear(const RenderTarget *render_target)
 {
     assert(render_target != 0);
 
