@@ -1,10 +1,15 @@
 #include "test_state.h"
 #include "engine/engine.h"
 
+typedef struct RenderInstanceData
+{
+    Vec2f position;
+} RenderInstanceData;
+
 void test_state_start(State *state)
 {
     TestState *test_state = (TestState*)state;
-    renderer_init(&test_state->renderer, state->arena, 10);
+    renderer_init(&test_state->renderer, state->arena, sizeof(RenderInstanceData), 10);
 
     test_state->shader = resource_manager_find(
         &state->engine->resource_manager,
@@ -20,30 +25,63 @@ void test_state_start(State *state)
         &state->engine->resource_manager,
         guid_create("T_Szafka"));
     assert(test_state->texture != 0);
+
+    user_interface_init(&test_state->user_interface, state->engine, state->arena);
+
+    CanvasControl *canvas = arena_push(state->arena, sizeof(CanvasControl));
+    control_init(canvas, CONTROL_TYPE_CANVAS);
+
+    ImageControl* image = arena_push(state->arena, sizeof(ImageControl));
+    control_init(image, CONTROL_TYPE_IMAGE);
+    control_set_transform(image, (ControlTransform){ 
+                .point = (ControlTransformPoint){
+                    .pos_x = 10.f, 
+                    .pos_y = 10.f, 
+                    .width = 50.f, 
+                    .height = 100.f
+                }});
+    image_control_set_sprite(image, (ImageSprite){
+        .texture = test_state->texture,
+        .rect = Vec4f(0.f, 0.f, 1.f, 1.f),
+        .color = COLOR_WHITE
+    });
+    
+    ControlPtr *children = arena_push(state->arena, sizeof(ControlPtr));
+    children[0] = image;
+    canvas_control_set_children(canvas, children, 1);
+
+    user_interface_push_widget(&test_state->user_interface, canvas);
 }
 
 void test_state_end(State *state)
 {
     TestState *test_state = (TestState*)state;
+    user_interface_deinit(&test_state->user_interface);
     renderer_deinit(&test_state->renderer);
 }
 
 void test_state_tick(State *state, const float elapsedSeconds)
 {
     TestState *test_state = (TestState*)state;
+    
+    user_interface_update(&test_state->user_interface);
+    
     RenderCmd cmd;
     cmd.shader = test_state->shader;
     cmd.mesh = test_state->mesh;
     cmd.texture = test_state->texture;
     cmd.count = 1;
+
     RenderInstanceData instance = {
-        .position = Vec2f_Zero,
-        .scale = Vec2f(1.0, 1.0),
-        .rect = Vec4f(0.f, 0.f, 1.f, 1.f)
+        .position = Vec2f(-0.5f, -0.5f)
     };
-    cmd.data = &instance;
+
+    cmd.data = arena_push(test_state->renderer.arena, sizeof(RenderInstanceData));
+    ((RenderInstanceData*)cmd.data)[0] = instance; 
 
     renderer_push_cmd(&test_state->renderer, &cmd);
     renderer_render(&test_state->renderer);
     renderer_flush(&test_state->renderer);
+
+    user_interface_draw(&test_state->user_interface);
 }

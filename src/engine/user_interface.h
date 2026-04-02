@@ -4,6 +4,8 @@
 #include "color.h"
 #include "event.h"
 #include "math.h"
+// #include "render_target.h"
+#include "renderer.h"
 
 #include <stdint.h>
 
@@ -101,8 +103,8 @@ void control_set_hovered_event(ControlPtr control, const Event hovered_event);
 void control_set_unhovered_event(ControlPtr control, const Event unhovered_event);
 void control_set_clicked_event(ControlPtr control, const Event clicked_event);
 
-//typedef struct SpriteRenderer SpriteRenderer;
-// void DrawControl(const Control* control, const SpriteRenderer* renderer);
+typedef struct UIRenderer UIRenderer;
+void control_render(const ControlPtr control, UIRenderer* renderer);
 
 typedef struct CanvasControl 
 {
@@ -184,12 +186,22 @@ typedef struct WidgetListElement
 
 typedef struct Arena Arena;
 
+typedef struct UIRenderer
+{
+    Renderer basic_renderer;
+    Shader *shader;
+    Mesh *mesh;
+} UIRenderer;
+void uirenderer_push_cmd(UIRenderer *renderer, Texture *texture, const Vec2f position, const Vec2f size, const Vec4f rect, const Color color);
+
 typedef struct UserInterface 
 {
     Engine *engine;
     Arena *arena;
-    //SpriteRenderer renderer;
     Vec2i window_size;
+
+    // RenderTarget render_target;
+    UIRenderer renderer;
 
     WidgetListElement *widget_head;
     WidgetListElement *widget_tail;
@@ -202,6 +214,6 @@ void user_interface_push_widget(UserInterface* user_interface, CanvasControl* wi
 void user_interface_pop_widget(UserInterface* user_interface, const CanvasControl* widget);
 
 void user_interface_update(UserInterface* user_interface);
-void user_interface_draw(const UserInterface* user_interface);
+void user_interface_draw(UserInterface* user_interface);
 
 #endif

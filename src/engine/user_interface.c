@@ -2,6 +2,7 @@
 #include "engine.h"
 
 #include <assert.h>
+#include <string.h>
 
 static void default_update_transform(Control *control);
 static void canvas_update_transform(Control *control);
@@ -213,6 +214,27 @@ void control_init(ControlPtr control, const ControlType type)
     assert(control != 0);
     assert(type < CONTROL_TYPE_COUNT);
 
+    switch (type)
+    {
+    case CONTROL_TYPE_CANVAS:
+        memset(control, 0, sizeof(CanvasControl));
+        break;
+    case CONTROL_TYPE_VERTICAL_STACK:
+        memset(control, 0, sizeof(VerticalStackControl));
+        break;
+    case CONTROL_TYPE_HORIZONTAL_STACK:
+        memset(control, 0, sizeof(HorizontalStackControl));
+        break;
+    case CONTROL_TYPE_IMAGE:
+        memset(control, 0, sizeof(ImageControl));
+        break;
+    case CONTROL_TYPE_LABEL:
+        memset(control, 0, sizeof(LabelControl));
+        break;
+    default:
+        break;
+    }
+
     ((Control*)control)->type = type;
 }
 
@@ -274,6 +296,66 @@ void control_set_clicked_event(ControlPtr control, const Event clicked_event)
     control_update_transform(casted_control);
 }
 
+static void canvas_render(const Control* control, UIRenderer *renderer);
+static void image_render(const Control* control, UIRenderer *renderer);
+static void label_render(const Control* control, UIRenderer *renderer);
+
+typedef void (*RenderFunc)(const Control*, UIRenderer*);
+static const RenderFunc render_funcs[] = {
+    canvas_render,
+    canvas_render,
+    canvas_render,
+    image_render,
+    label_render
+};
+
+void control_render(const ControlPtr control, UIRenderer *renderer)
+{
+    assert(control != 0);
+
+    const Control *casted_control = control;
+    assert(casted_control->type < CONTROL_TYPE_COUNT);
+
+    if(casted_control->visibility != CONTROL_VISIBILITY_VISIBLE)
+    {
+        return;
+    }
+
+    return render_funcs[(int)casted_control->type](casted_control, renderer);
+}
+
+void canvas_render(const Control* control, UIRenderer *renderer)
+{
+    const CanvasControl *canvas = (CanvasControl*)control;
+    for(uint32_t i = 0; i < canvas->children_count; ++i)
+    {
+        control_render(canvas->children[i], renderer);
+    }
+}
+
+void image_render(const Control* control, UIRenderer *renderer)
+{
+    ImageControl *image = (ImageControl*)control;
+
+    if(image->sprite.texture == 0)
+    {
+        return;
+    }
+
+    uirenderer_push_cmd(
+        renderer, 
+        image->sprite.texture, 
+        control->absolute_position,
+        control->absolute_size,
+        image->sprite.rect, 
+        image->sprite.color);
+}
+
+void label_render(const Control* control, UIRenderer *renderer)
+{
+
+}
+
 void canvas_control_set_children(ControlPtr canvas, ControlPtr *children, const uint32_t count)
 {
     CanvasControl *control = canvas;
@@ -317,6 +399,36 @@ void label_control_set_const_str(ControlPtr label, const char *const_str)
     control->text.const_str = const_str;
 }
 
+typedef struct UIRenderInstanceData
+{
+    Vec2f position;
+    Vec2f size;
+    Vec4f rect;
+    Color color;
+} UIRenderInstanceData;
+
+void uirenderer_push_cmd(UIRenderer *renderer, Texture *texture, const Vec2f position, const Vec2f size, const Vec4f rect, const Color color)
+{
+    RenderCmd cmd;
+    cmd.shader = renderer->shader;
+    cmd.mesh = renderer->mesh;
+    cmd.texture = texture;
+    
+    const UIRenderInstanceData data = {
+        .position = position,
+        .size = size,
+        .rect = rect,
+        .color = color
+    };
+
+    cmd.data = arena_push(renderer->basic_renderer.arena, sizeof(UIRenderInstanceData));
+    ((UIRenderInstanceData*)cmd.data)[0] = data; 
+
+    cmd.count = 1;
+
+    renderer_push_cmd(&renderer->basic_renderer, &cmd);
+}
+
 void user_interface_init(UserInterface *user_interface, Engine *engine, Arena *arena)
 {
     assert(user_interface != 0);
@@ -325,13 +437,31 @@ void user_interface_init(UserInterface *user_interface, Engine *engine, Arena *a
 
     user_interface->engine = engine;
     user_interface->arena = arena;
-    //TE_SpriteRenderer_Init(&userInterface->renderer, engine);
-
     user_interface->window_size = user_interface->engine->window.config.size;
+
+    // render_target_create(user_interface->window_size, false);
+    renderer_init(&user_interface->renderer.basic_renderer, user_interface->arena, sizeof(UIRenderInstanceData), 100);
+
+    user_interface->renderer.shader = resource_manager_find(
+        &engine->resource_manager,
+        guid_create("S_UserInterface"));
+    assert(user_interface->renderer.shader != 0);
+
+    user_interface->renderer.mesh = resource_manager_find(
+        &engine->resource_manager,
+        guid_create("M_Plane"));
+    assert(user_interface->renderer.mesh != 0);
+
+    user_interface->widget_head = 0;
+    user_interface->widget_tail = 0;
 }
 
 void user_interface_deinit(UserInterface *user_interface)
 {
+    assert(user_interface != 0);
+
+    renderer_deinit(&user_interface->renderer.basic_renderer);
+    // render_target_destroy(&user_interface->render_target);
 }
 
 void user_interface_push_widget(UserInterface *user_interface, CanvasControl *widget)
@@ -389,6 +519,7 @@ static bool is_window_resized(UserInterface* user_interface)
 static void handle_window_size_change(UserInterface* user_interface)
 {
     user_interface->window_size = user_interface->engine->window.config.size;
+    // render_target_resize(&user_interface->render_target, user_interface->window_size);
 
     WidgetListElement *widget_list_element = user_interface->widget_head;
     while(widget_list_element != 0) 
@@ -440,6 +571,8 @@ static void process_input(UserInterface* user_interface)
 
 void user_interface_update(UserInterface *user_interface)
 {
+    assert(user_interface != 0);
+
     if(is_window_resized(user_interface))
     {
         handle_window_size_change(user_interface);
@@ -449,6 +582,23 @@ void user_interface_update(UserInterface *user_interface)
     process_input(user_interface);
 }
 
-void user_interface_draw(const UserInterface *user_interface)
+void user_interface_draw(UserInterface *user_interface)
 {
+    assert(user_interface != 0);
+
+    // render_target_bind(&user_interface->render_target);
+    // render_target_clear(&user_interface->render_target);
+
+    WidgetListElement *widget_list_element = user_interface->widget_tail;
+    while(widget_list_element != 0) 
+    {
+        control_render(widget_list_element->widget, &user_interface->renderer);
+
+        widget_list_element = widget_list_element->previous;
+    }
+
+    renderer_render(&user_interface->renderer.basic_renderer);
+    renderer_flush(&user_interface->renderer.basic_renderer);
+
+    // render_target_blit_buffer(&user_interface->render_target, 0, user_interface->window_size);
 }

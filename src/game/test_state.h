@@ -3,6 +3,7 @@
 
 #include "engine/state.h"
 #include "engine/renderer.h"
+#include "engine/user_interface.h"
 
 typedef struct Shader Shader;
 typedef struct Mesh Mesh;
@@ -16,6 +17,8 @@ typedef struct TestState
     Shader *shader;
     Mesh *mesh;
     Texture *texture;
+
+    UserInterface user_interface;
 } TestState;
 
 void test_state_start(State *state);
