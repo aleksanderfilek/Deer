@@ -62,20 +62,11 @@ void test_state_end(State *state)
     camera_deinit(&test_state->camera);
 }
 
-float camera_offset_x = 0.f;
-
 void test_state_tick(State *state, const float elapsedSeconds)
 {
     TestState *test_state = (TestState*)state;
     
     user_interface_update(&test_state->user_interface);
-    
-    camera_set_position_and_scale(&test_state->camera, Vec2f(camera_offset_x, camera_offset_x), 1.f);
-    camera_offset_x += elapsedSeconds * 1.f;
-    if(camera_offset_x > 10.f)
-    {
-        camera_offset_x = 0.f;
-    }
 
     RenderCmd cmd;
     cmd.shader = test_state->shader;
@@ -84,7 +75,7 @@ void test_state_tick(State *state, const float elapsedSeconds)
     cmd.count = 1;
 
     RenderInstanceData instance = {
-        .position = Vec2f(-0.5f, -0.5f)
+        .position = Vec2f(0.f, 0.f)
     };
 
     cmd.data = arena_push(test_state->renderer.arena, sizeof(RenderInstanceData));

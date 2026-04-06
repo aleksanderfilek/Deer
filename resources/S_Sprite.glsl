@@ -22,8 +22,7 @@ out vec2 texCoords;
 
 void main()
 {
-    // gl_Position = PerspectiveViewMat * (vec4(o[gl_InstanceID].Pos, 0.0, 0.0) + vec4(position, 1.0));
-    gl_Position = PerspectiveViewMat * vec4(position, 1.0);
+    gl_Position = PerspectiveViewMat * (vec4(o[gl_InstanceID].Pos, 0.0, 0.0) + vec4(position, 1.0));
     texCoords = uvs;
 }
 
