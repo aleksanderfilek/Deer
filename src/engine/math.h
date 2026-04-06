@@ -213,4 +213,227 @@ static inline bool aabb_contains_circle(const Aabb box, const Vec2f position, co
         box.min.y <= y0 && box.max.y >= y1;
 }
 
+typedef union Mat4
+{
+    float f[16];
+    Vec4f column[4];
+} Mat4;
+
+static inline Mat4 mat4_identity() {
+    return (Mat4) {
+        .column[0] = Vec4f(1.0f,0.0f,0.0f,0.0f),
+        .column[1] = Vec4f(0.0f,1.0f,0.0f,0.0f),
+        .column[2] = Vec4f(0.0f,0.0f,1.0f,0.0f),
+        .column[3] = Vec4f(0.0f,0.0f,0.0f,1.0f)
+    };
+}
+
+static inline Mat4 mat4_invert(const Mat4 matrix)
+{
+    Mat4 inv;
+
+    inv.f[0] = matrix.f[5] * matrix.f[10] * matrix.f[15] -
+        matrix.f[5] * matrix.f[11] * matrix.f[14] -
+        matrix.f[9] * matrix.f[6] * matrix.f[15] +
+        matrix.f[9] * matrix.f[7] * matrix.f[14] +
+        matrix.f[13] * matrix.f[6] * matrix.f[11] -
+        matrix.f[13] * matrix.f[7] * matrix.f[10];
+
+    inv.f[4] = -matrix.f[4] * matrix.f[10] * matrix.f[15] +
+        matrix.f[4] * matrix.f[11] * matrix.f[14] +
+        matrix.f[8] * matrix.f[6] * matrix.f[15] -
+        matrix.f[8] * matrix.f[7] * matrix.f[14] -
+        matrix.f[12] * matrix.f[6] * matrix.f[11] +
+        matrix.f[12] * matrix.f[7] * matrix.f[10];
+
+    inv.f[8] = matrix.f[4] * matrix.f[9] * matrix.f[15] -
+        matrix.f[4] * matrix.f[11] * matrix.f[13] -
+        matrix.f[8] * matrix.f[5] * matrix.f[15] +
+        matrix.f[8] * matrix.f[7] * matrix.f[13] +
+        matrix.f[12] * matrix.f[5] * matrix.f[11] -
+        matrix.f[12] * matrix.f[7] * matrix.f[9];
+
+    inv.f[12] = -matrix.f[4] * matrix.f[9] * matrix.f[14] +
+        matrix.f[4] * matrix.f[10] * matrix.f[13] +
+        matrix.f[8] * matrix.f[5] * matrix.f[14] -
+        matrix.f[8] * matrix.f[6] * matrix.f[13] -
+        matrix.f[12] * matrix.f[5] * matrix.f[10] +
+        matrix.f[12] * matrix.f[6] * matrix.f[9];
+
+    inv.f[1] = -matrix.f[1] * matrix.f[10] * matrix.f[15] +
+        matrix.f[1] * matrix.f[11] * matrix.f[14] +
+        matrix.f[9] * matrix.f[2] * matrix.f[15] -
+        matrix.f[9] * matrix.f[3] * matrix.f[14] -
+        matrix.f[13] * matrix.f[2] * matrix.f[11] +
+        matrix.f[13] * matrix.f[3] * matrix.f[10];
+
+    inv.f[5] = matrix.f[0] * matrix.f[10] * matrix.f[15] -
+        matrix.f[0] * matrix.f[11] * matrix.f[14] -
+        matrix.f[8] * matrix.f[2] * matrix.f[15] +
+        matrix.f[8] * matrix.f[3] * matrix.f[14] +
+        matrix.f[12] * matrix.f[2] * matrix.f[11] -
+        matrix.f[12] * matrix.f[3] * matrix.f[10];
+
+    inv.f[9] = -matrix.f[0] * matrix.f[9] * matrix.f[15] +
+        matrix.f[0] * matrix.f[11] * matrix.f[13] +
+        matrix.f[8] * matrix.f[1] * matrix.f[15] -
+        matrix.f[8] * matrix.f[3] * matrix.f[13] -
+        matrix.f[12] * matrix.f[1] * matrix.f[11] +
+        matrix.f[12] * matrix.f[3] * matrix.f[9];
+
+    inv.f[13] = matrix.f[0] * matrix.f[9] * matrix.f[14] -
+        matrix.f[0] * matrix.f[10] * matrix.f[13] -
+        matrix.f[8] * matrix.f[1] * matrix.f[14] +
+        matrix.f[8] * matrix.f[2] * matrix.f[13] +
+        matrix.f[12] * matrix.f[1] * matrix.f[10] -
+        matrix.f[12] * matrix.f[2] * matrix.f[9];
+
+    inv.f[2] = matrix.f[1] * matrix.f[6] * matrix.f[15] -
+        matrix.f[1] * matrix.f[7] * matrix.f[14] -
+        matrix.f[5] * matrix.f[2] * matrix.f[15] +
+        matrix.f[5] * matrix.f[3] * matrix.f[14] +
+        matrix.f[13] * matrix.f[2] * matrix.f[7] -
+        matrix.f[13] * matrix.f[3] * matrix.f[6];
+
+    inv.f[6] = -matrix.f[0] * matrix.f[6] * matrix.f[15] +
+        matrix.f[0] * matrix.f[7] * matrix.f[14] +
+        matrix.f[4] * matrix.f[2] * matrix.f[15] -
+        matrix.f[4] * matrix.f[3] * matrix.f[14] -
+        matrix.f[12] * matrix.f[2] * matrix.f[7] +
+        matrix.f[12] * matrix.f[3] * matrix.f[6];
+
+    inv.f[10] = matrix.f[0] * matrix.f[5] * matrix.f[15] -
+        matrix.f[0] * matrix.f[7] * matrix.f[13] -
+        matrix.f[4] * matrix.f[1] * matrix.f[15] +
+        matrix.f[4] * matrix.f[3] * matrix.f[13] +
+        matrix.f[12] * matrix.f[1] * matrix.f[7] -
+        matrix.f[12] * matrix.f[3] * matrix.f[5];
+
+    inv.f[14] = -matrix.f[0] * matrix.f[5] * matrix.f[14] +
+        matrix.f[0] * matrix.f[6] * matrix.f[13] +
+        matrix.f[4] * matrix.f[1] * matrix.f[14] -
+        matrix.f[4] * matrix.f[2] * matrix.f[13] -
+        matrix.f[12] * matrix.f[1] * matrix.f[6] +
+        matrix.f[12] * matrix.f[2] * matrix.f[5];
+
+    inv.f[3] = -matrix.f[1] * matrix.f[6] * matrix.f[11] +
+        matrix.f[1] * matrix.f[7] * matrix.f[10] +
+        matrix.f[5] * matrix.f[2] * matrix.f[11] -
+        matrix.f[5] * matrix.f[3] * matrix.f[10] -
+        matrix.f[9] * matrix.f[2] * matrix.f[7] +
+        matrix.f[9] * matrix.f[3] * matrix.f[6];
+
+    inv.f[7] = matrix.f[0] * matrix.f[6] * matrix.f[11] -
+        matrix.f[0] * matrix.f[7] * matrix.f[10] -
+        matrix.f[4] * matrix.f[2] * matrix.f[11] +
+        matrix.f[4] * matrix.f[3] * matrix.f[10] +
+        matrix.f[8] * matrix.f[2] * matrix.f[7] -
+        matrix.f[8] * matrix.f[3] * matrix.f[6];
+
+    inv.f[11] = -matrix.f[0] * matrix.f[5] * matrix.f[11] +
+        matrix.f[0] * matrix.f[7] * matrix.f[9] +
+        matrix.f[4] * matrix.f[1] * matrix.f[11] -
+        matrix.f[4] * matrix.f[3] * matrix.f[9] -
+        matrix.f[8] * matrix.f[1] * matrix.f[7] +
+        matrix.f[8] * matrix.f[3] * matrix.f[5];
+
+    inv.f[15] = matrix.f[0] * matrix.f[5] * matrix.f[10] -
+        matrix.f[0] * matrix.f[6] * matrix.f[9] -
+        matrix.f[4] * matrix.f[1] * matrix.f[10] +
+        matrix.f[4] * matrix.f[2] * matrix.f[9] +
+        matrix.f[8] * matrix.f[1] * matrix.f[6] -
+        matrix.f[8] * matrix.f[2] * matrix.f[5];
+
+    float det = matrix.f[0] * inv.f[0] + matrix.f[1] * inv.f[4] + matrix.f[2] * inv.f[8] + matrix.f[3] * inv.f[12];
+
+    if (det == 0.0f)
+        return mat4_identity();
+
+    det = 1.0f / det;
+    for (int i = 0; i < 16; i++)
+    {
+        inv.f[i] *= det;
+    }
+
+    return inv;
+}
+
+static inline Mat4 mat4_multiply(const Mat4 matA, const Mat4 matB)
+{
+    Mat4 matrix;
+
+    matrix.column[0].x = matA.column[0].x * matB.column[0].x + matA.column[1].x * matB.column[0].y + matA.column[2].x * matB.column[0].z + matA.column[3].x * matB.column[0].w;
+    matrix.column[0].y = matA.column[0].y * matB.column[0].x + matA.column[1].y * matB.column[0].y + matA.column[2].y * matB.column[0].z + matA.column[3].y * matB.column[0].w;
+    matrix.column[0].z = matA.column[0].z * matB.column[0].x + matA.column[1].z * matB.column[0].y + matA.column[2].z * matB.column[0].z + matA.column[3].z * matB.column[0].w;
+    matrix.column[0].w = matA.column[0].w * matB.column[0].x + matA.column[1].w * matB.column[0].y + matA.column[2].w * matB.column[0].z + matA.column[3].w * matB.column[0].w;
+
+    matrix.column[1].x = matA.column[0].x * matB.column[1].x + matA.column[1].x * matB.column[1].y + matA.column[2].x * matB.column[1].z + matA.column[3].x * matB.column[1].w;
+    matrix.column[1].y = matA.column[0].y * matB.column[1].x + matA.column[1].y * matB.column[1].y + matA.column[2].y * matB.column[1].z + matA.column[3].y * matB.column[1].w;
+    matrix.column[1].z = matA.column[0].z * matB.column[1].x + matA.column[1].z * matB.column[1].y + matA.column[2].z * matB.column[1].z + matA.column[3].z * matB.column[1].w;
+    matrix.column[1].w = matA.column[0].w * matB.column[1].x + matA.column[1].w * matB.column[1].y + matA.column[2].w * matB.column[1].z + matA.column[3].w * matB.column[1].w;
+
+    matrix.column[2].x = matA.column[0].x * matB.column[2].x + matA.column[1].x * matB.column[2].y + matA.column[2].x * matB.column[2].z + matA.column[3].x * matB.column[2].w;
+    matrix.column[2].y = matA.column[0].y * matB.column[2].x + matA.column[1].y * matB.column[2].y + matA.column[2].y * matB.column[2].z + matA.column[3].y * matB.column[2].w;
+    matrix.column[2].z = matA.column[0].z * matB.column[2].x + matA.column[1].z * matB.column[2].y + matA.column[2].z * matB.column[2].z + matA.column[3].z * matB.column[2].w;
+    matrix.column[2].w = matA.column[0].w * matB.column[2].x + matA.column[1].w * matB.column[2].y + matA.column[2].w * matB.column[2].z + matA.column[3].w * matB.column[2].w;
+
+    matrix.column[3].x = matA.column[0].x * matB.column[3].x + matA.column[1].x * matB.column[3].y + matA.column[2].x * matB.column[3].z + matA.column[3].x * matB.column[3].w;
+    matrix.column[3].y = matA.column[0].y * matB.column[3].x + matA.column[1].y * matB.column[3].y + matA.column[2].y * matB.column[3].z + matA.column[3].y * matB.column[3].w;
+    matrix.column[3].z = matA.column[0].z * matB.column[3].x + matA.column[1].z * matB.column[3].y + matA.column[2].z * matB.column[3].z + matA.column[3].z * matB.column[3].w;
+    matrix.column[3].w = matA.column[0].w * matB.column[3].x + matA.column[1].w * matB.column[3].y + matA.column[2].w * matB.column[3].z + matA.column[3].w * matB.column[3].w;
+
+    return matrix;
+}
+
+static inline Mat4 mat4_translate(const Vec3f translation)
+{
+    return (Mat4) {
+        .column[0] = Vec4f(1.0f,0.0f,0.0f,0.0f),
+        .column[1] = Vec4f(0.0f,1.0f,0.0f,0.0f),
+        .column[2] = Vec4f(0.0f,0.0f,1.0f,0.0f),
+        .column[3] = Vec4f(translation.x, translation.y, translation.z,1.0f)
+    };
+}
+
+static inline Mat4 mat4_scale(const Vec3f scale)
+{
+    return (Mat4) {
+        .column[0] = Vec4f(scale.x,0.0f,0.0f,0.0f),
+        .column[1] = Vec4f(0.0f,scale.y,0.0f,0.0f),
+        .column[2] = Vec4f(0.0f,0.0f,scale.z,0.0f),
+        .column[3] = Vec4f(0.0f,0.0f,0.0f,1.0f)
+    };
+}
+
+static inline Mat4 mat4_create_perspective_projection(const Vec2i size, const float FOV, const float near, const float far)
+{
+    const float aspectRatio = (float)size.x / (float)size.y;
+    const float tg = tanf(FOV * 0.5f * PI / 180.0f);
+    const float range = far - near;
+    return (Mat4){
+            .column[0] = Vec4f(1.0f / (aspectRatio * tg), 0.f, 0.f, 0.f),
+            .column[1] = Vec4f(0.f, -1.0f / tg, 0.f, 0.f),
+            .column[2] = Vec4f(0.f, 0.f, far / range, 1.f),
+            .column[3] = Vec4f(0.f, 0.f, (-near * far) / range, 0.f)
+        };
+}
+
+static inline Mat4 mat4_create_view(const Vec3f eye, const Vec3f target, const Vec3f upVector)
+{
+    const Vec3f zAxis = normalized_v3f(sub_v3f(target, eye));
+    const Vec3f xAxis = normalized_v3f(cross_product_v3f(upVector, zAxis));
+    const Vec3f yAxis = cross_product_v3f(xAxis, zAxis);
+
+    return (Mat4){
+        .column[0] = Vec4f(xAxis.x, xAxis.y, xAxis.z, 0.f),
+        .column[1] = Vec4f(yAxis.x, yAxis.y, yAxis.z, 0.f),
+        .column[2] = Vec4f(zAxis.x, zAxis.y, zAxis.z, 0.f),
+        .column[3] = Vec4f(
+            -dot_product_v3f(xAxis, eye), 
+            -dot_product_v3f(yAxis, eye),
+            -dot_product_v3f(zAxis, eye),
+            1.f)
+    };
+}
+
 #endif

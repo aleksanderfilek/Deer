@@ -9,11 +9,12 @@ typedef struct RenderInstanceData
 void test_state_start(State *state)
 {
     TestState *test_state = (TestState*)state;
+    camera_init(&test_state->camera, state->engine);
     renderer_init(&test_state->renderer, state->arena, sizeof(RenderInstanceData), 10);
 
     test_state->shader = resource_manager_find(
         &state->engine->resource_manager,
-        guid_create("S_Simple"));
+        guid_create("S_Sprite"));
     assert(test_state->shader != 0);
 
     test_state->mesh = resource_manager_find(
@@ -58,7 +59,10 @@ void test_state_end(State *state)
     TestState *test_state = (TestState*)state;
     user_interface_deinit(&test_state->user_interface);
     renderer_deinit(&test_state->renderer);
+    camera_deinit(&test_state->camera);
 }
+
+float camera_offset_x = 0.f;
 
 void test_state_tick(State *state, const float elapsedSeconds)
 {
@@ -66,6 +70,13 @@ void test_state_tick(State *state, const float elapsedSeconds)
     
     user_interface_update(&test_state->user_interface);
     
+    camera_set_position_and_scale(&test_state->camera, Vec2f(camera_offset_x, camera_offset_x), 1.f);
+    camera_offset_x += elapsedSeconds * 1.f;
+    if(camera_offset_x > 10.f)
+    {
+        camera_offset_x = 0.f;
+    }
+
     RenderCmd cmd;
     cmd.shader = test_state->shader;
     cmd.mesh = test_state->mesh;

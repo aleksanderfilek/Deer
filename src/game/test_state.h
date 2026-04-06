@@ -1,6 +1,7 @@
 #ifndef TEST_STATE_H_
 #define TEST_STATE_H_
 
+#include "engine/camera.h"
 #include "engine/state.h"
 #include "engine/renderer.h"
 #include "engine/user_interface.h"
@@ -13,6 +14,7 @@ typedef struct TestState
 {
     State state;
 
+    Camera camera;
     Renderer renderer;
     Shader *shader;
     Mesh *mesh;
