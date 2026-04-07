@@ -59,10 +59,10 @@ typedef struct ControlTransformPoint
 
 typedef struct ControlTransformStretch
 {
-    float bottom;
     float left;
-    float right;
     float top;
+    float right;
+    float bottom;
 } ControlTransformStretch;
 
 typedef union ControlTransform
@@ -123,6 +123,7 @@ typedef struct VerticalStackControl
 } VerticalStackControl;
 
 void vertical_stack_control_set_spacing(ControlPtr stack, uint32_t spacing);
+void vertical_stack_control_set_child_anchor(ControlPtr stack, ControlHorizontalAnchor anchor);
 
 typedef struct HorizontalStackControl 
 {
@@ -132,6 +133,7 @@ typedef struct HorizontalStackControl
 } HorizontalStackControl;
 
 void horizontal_stack_control_set_spacing(ControlPtr stack, uint32_t spacing);
+void horizontal_stack_control_set_child_anchor(ControlPtr stack, ControlVerticalAnchor anchor);
 
 typedef struct Texture Texture;
 
@@ -210,8 +212,8 @@ typedef struct UserInterface
 void user_interface_init(UserInterface* user_interface, Engine* engine, Arena *arena);
 void user_interface_deinit(UserInterface* user_interface);
 
-void user_interface_push_widget(UserInterface* user_interface, CanvasControl* widget);
-void user_interface_pop_widget(UserInterface* user_interface, const CanvasControl* widget);
+void user_interface_push_widget(UserInterface* user_interface, ControlPtr widget);
+void user_interface_pop_widget(UserInterface* user_interface, const ControlPtr widget);
 
 void user_interface_update(UserInterface* user_interface);
 void user_interface_draw(UserInterface* user_interface);

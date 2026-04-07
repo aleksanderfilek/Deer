@@ -1,4 +1,5 @@
 bin/S_UserInterface.ted
+bin/T_Default.ted
 bin/S_Sprite.ted
 bin/M_Plane.ted
 bin/T_Szafka.ted

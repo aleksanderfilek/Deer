@@ -1,9 +1,15 @@
 #include "game_main.h"
 
+#include "main_menu.h"
 #include "test_state.h"
 
 #include "engine/engine.h"
 #include "engine/memory.h"
+
+static const StateDefinition state_defs[] = {
+    STATE_DEFINITION(MainMenuState, main_menu_state_start, main_menu_state_end, main_menu_state_tick),
+    STATE_DEFINITION(TestState, test_state_start, test_state_end, test_state_tick)
+};
 
 SDL_AppResult game_init(void **appstate, int argc, char *argv[])
 {
@@ -27,11 +33,8 @@ SDL_AppResult game_init(void **appstate, int argc, char *argv[])
 
     resource_manager_load_pack(&engine->resource_manager, "bin/P_Test.ted", guid_create("P_Test"), &engine->arena);
 
-    static const StateDefinition state_defs[] = {
-        STATE_DEFINITION(TestState, test_state_start, test_state_end, test_state_tick)
-    };
     state_manager_set_definitions(&engine->state_manager, sizeof(state_defs)/sizeof(StateDefinition), state_defs);
-    state_manager_set_next_state(&engine->state_manager, 0);
+    state_manager_set_next_state(&engine->state_manager, STATE_ID_MAIN_MENU);
 
     return SDL_APP_CONTINUE;
 }

@@ -214,6 +214,8 @@ void control_init(ControlPtr control, const ControlType type)
     assert(control != 0);
     assert(type < CONTROL_TYPE_COUNT);
 
+    Control *parent = ((Control*)control)->parent;
+
     switch (type)
     {
     case CONTROL_TYPE_CANVAS:
@@ -236,6 +238,7 @@ void control_init(ControlPtr control, const ControlType type)
     }
 
     ((Control*)control)->type = type;
+    ((Control*)control)->parent = parent;
 }
 
 void control_set_visibility(ControlPtr control, const ControlVisibility visibility)
@@ -361,6 +364,12 @@ void canvas_control_set_children(ControlPtr canvas, ControlPtr *children, const 
     CanvasControl *control = canvas;
     control->children = children;
     control->children_count = count;
+
+    for(uint32_t i = 0; i < control->children_count; ++i)
+    {
+        Control *child = (Control*)control->children[i];
+        child->parent = (Control*)canvas;
+    }
 }
 
 void vertical_stack_control_set_spacing(ControlPtr stack, uint32_t spacing)
@@ -369,10 +378,22 @@ void vertical_stack_control_set_spacing(ControlPtr stack, uint32_t spacing)
     control->spacing = spacing;
 }
 
+void vertical_stack_control_set_child_anchor(ControlPtr stack, ControlHorizontalAnchor anchor)
+{
+    VerticalStackControl *control = (VerticalStackControl*)stack;
+    control->child_horizontal_anchor = anchor;
+}
+
 void horizontal_stack_control_set_spacing(ControlPtr stack, uint32_t spacing)
 {
     HorizontalStackControl *control = (HorizontalStackControl*)stack;
     control->spacing = spacing;
+}
+
+void horizontal_stack_control_set_child_anchor(ControlPtr stack, ControlVerticalAnchor anchor)
+{
+    HorizontalStackControl *control = (HorizontalStackControl*)stack;
+    control->child_vertical_anchor = anchor;
 }
 
 void image_control_set_sprite(ControlPtr image, const ImageSprite sprite)
@@ -464,7 +485,7 @@ void user_interface_deinit(UserInterface *user_interface)
     // render_target_destroy(&user_interface->render_target);
 }
 
-void user_interface_push_widget(UserInterface *user_interface, CanvasControl *widget)
+void user_interface_push_widget(UserInterface *user_interface, ControlPtr widget)
 {
     assert(user_interface != 0);
     assert(widget != 0);
@@ -485,6 +506,7 @@ void user_interface_push_widget(UserInterface *user_interface, CanvasControl *wi
         user_interface->widget_head = widget_list_element;
     }
 
+    widget_list_element->widget->base.parent = 0;
     control_set_transform(widget_list_element->widget, 
             (ControlTransform){ 
                 .point = (ControlTransformPoint){
@@ -496,7 +518,7 @@ void user_interface_push_widget(UserInterface *user_interface, CanvasControl *wi
         });
 }
 
-void user_interface_pop_widget(UserInterface *user_interface, const CanvasControl *widget)
+void user_interface_pop_widget(UserInterface *user_interface, const ControlPtr widget)
 {
     assert(user_interface != 0);
     assert(widget != 0);
