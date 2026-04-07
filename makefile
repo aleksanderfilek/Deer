@@ -8,7 +8,7 @@ TP_INC := -I$(THIRD_PARTY)/include
 TP_LIB := -L$(THIRD_PARTY)/lib
 LIBS := -lSDL3 -lopengl32 -lglu32
 DLLS := $(wildcard $(THIRD_PARTY)/lib/*.dll)
-RESOURCES  := $(wildcard resources/*.ted)
+RESOURCES  := resources/*.ted
 
 BUILD_DIR := build
 BIN_DIR   := bin
@@ -21,7 +21,7 @@ TARGET := $(BIN_DIR)/deer
 
 .PHONY: all clean copy_dlls dirs
 
-all: dirs glex engine tools game copy_dlls $(TARGET) copy_resources
+all: dirs glex engine tools game copy_dlls $(TARGET) pack_resources copy_resources
 
 dirs:
 	mkdir -p $(BUILD_DIR)/engine
@@ -50,17 +50,17 @@ $(TARGET): src/main.c $(GAME_LIB) $(ENGINE_LIB) $(GLEX_LIB)
 	$(CC) $(CFLAGS) $(TP_INC) $(TP_LIB) $^ -o $@ $(LIBS)
 
 copy_dlls:
-	@if [ -n "$(DLLS)" ]; then \
-		cp -u $(DLLS) $(BIN_DIR); \
-	fi
+	@cp -f $(DLLS) $(BIN_DIR)
+
+pack_resources:
+	$(MAKE) -C resources
 
 copy_resources:
-	@if [ -n "$(RESOURCES)" ]; then \
-		cp -u $(RESOURCES) $(BIN_DIR); \
-	fi
+	@cp resources/*.ted $(BIN_DIR)
 
 clean:
 	rm -rf $(BUILD_DIR) $(BIN_DIR)
+	$(MAKE) clean -C resources
 
 run: $(TARGET)
 	./$(TARGET)
