@@ -162,6 +162,8 @@ static void convert_image(const char* filepath, const Image* image, const ImageC
     const uint32_t spriteWidth = config->spriteWidth > 0 ? config->spriteWidth : image->width;
     const uint32_t spriteHeight = config->spriteHeight > 0 ? config->spriteHeight : image->height;
 
+    const size_t header_size = 3 * sizeof(uint32_t);
+
     size_t bufferSize = 0;
     bufferSize += sizeof(int);
     bufferSize += sizeof(int);
@@ -174,8 +176,8 @@ static void convert_image(const char* filepath, const Image* image, const ImageC
     bufferSize += sizeof(uint32_t);
     bufferSize += sizeof(uint32_t);
 
-    uint8_t* buffer = malloc(bufferSize);
-    memset(buffer, 0, bufferSize);
+    uint8_t* buffer = malloc(header_size + bufferSize);
+    memset(buffer, 0, header_size + bufferSize);
     
     char filename[256];
     get_filename(filepath, filename, sizeof(filename));

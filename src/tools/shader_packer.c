@@ -83,7 +83,10 @@ static Shader_t parseFileContent(const char* fileContent) {
     };
 }
 
-static void saveToFile(const char* filepath, const Shader_t* shader) {
+static void saveToFile(const char* filepath, const Shader_t* shader) 
+{
+    const size_t header_size = 3 * sizeof(uint32_t);
+
     size_t bufferSize = 0;
     bufferSize += sizeof(uint32_t);
     bufferSize += sizeof(uint32_t);
@@ -93,8 +96,8 @@ static void saveToFile(const char* filepath, const Shader_t* shader) {
     bufferSize += sizeof(uint32_t);
     bufferSize += shader->fragmentShaderSize;
 
-    uint8_t* buffer = malloc(bufferSize);
-    memset(buffer, 0, bufferSize);
+    uint8_t* buffer = malloc(header_size + bufferSize);
+    memset(buffer, 0, header_size + bufferSize);
 
     char filename[256];
     get_filename(filepath, filename, sizeof(filename));

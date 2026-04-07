@@ -181,6 +181,7 @@ void resource_manager_load_pack(ResourceManager *resource_manager, const char *f
     fseek(file, 0, SEEK_SET);
 
     uint8_t *file_content = arena_push_back(arena, file_size + 1);
+    file_content[file_size] = '\0';
     fread(file_content, file_size, 1, file);
 
     fclose(file);

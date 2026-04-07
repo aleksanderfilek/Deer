@@ -199,10 +199,9 @@ static void saveMeshToFile(const char* filepath, const Mesh_t* mesh) {
         indices[3*i + 2] = 3*i + 2;
     }
 
+    const size_t header_size = 3 * sizeof(uint32_t);
+
     size_t bufferSize = 0;
-    bufferSize += sizeof(uint32_t);
-    bufferSize += sizeof(uint32_t);
-    bufferSize += sizeof(uint32_t);
     bufferSize += sizeof(uint32_t);
     bufferSize += indicesCount * sizeof(int);
     bufferSize += sizeof(uint32_t);
@@ -216,7 +215,7 @@ static void saveMeshToFile(const char* filepath, const Mesh_t* mesh) {
     bufferSize += sizeof(uint32_t);
     bufferSize += indicesCount * sizeof(Vec2f_t);
 
-    uint8_t* buffer = malloc(bufferSize);
+    uint8_t* buffer = malloc(header_size + bufferSize);
     int index = 0;
 
     char filename[256];
