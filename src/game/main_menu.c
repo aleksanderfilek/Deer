@@ -1,9 +1,24 @@
 #include "main_menu.h"
+#include "game_main.h"
 
 #include "engine/engine.h"
 
-static void main_menu_widget_init(MainMenuWidget *widget, Arena *arena, ResourceManager *resource_manager)
+static void on_play_btn_clicked(void *caller, void *listener)
 {
+    MainMenuWidget *widget = (MainMenuWidget*)listener;
+    state_manager_set_next_state(&widget->main_menu_state->state.engine->state_manager, STATE_ID_TEST);
+}
+
+static void on_quit_btn_clicked(void *caller, void *listener)
+{
+    MainMenuWidget *widget = (MainMenuWidget*)listener;
+    engine_quit(widget->main_menu_state->state.engine);
+}
+
+static void main_menu_widget_init(MainMenuWidget *widget, MainMenuState *main_menu_state, Arena *arena, ResourceManager *resource_manager)
+{
+    widget->main_menu_state = main_menu_state;
+
     {
         control_init(&widget->base, CONTROL_TYPE_CANVAS);
         ControlPtr *children = arena_push(arena, sizeof(ControlPtr));
@@ -45,6 +60,8 @@ static void main_menu_widget_init(MainMenuWidget *widget, Arena *arena, Resource
                 .rect = Vec4f(0.f, 0.f, 1.f, 1.f),
                 .color = COLOR_WHITE
             });
+
+        control_set_clicked_event(&widget->play_img, event_create(on_play_btn_clicked, widget));
     }
 
     {
@@ -58,6 +75,8 @@ static void main_menu_widget_init(MainMenuWidget *widget, Arena *arena, Resource
                 .rect = Vec4f(0.f, 0.f, 1.f, 1.f),
                 .color = COLOR_WHITE
             });
+
+        control_set_clicked_event(&widget->quit_img, event_create(on_quit_btn_clicked, widget));
     }
 }
 
@@ -67,7 +86,7 @@ void main_menu_state_start(State *state)
     
     user_interface_init(&main_menu_state->user_interface, state->engine, state->arena);
 
-    main_menu_widget_init(&main_menu_state->main_menu_widget, state->arena, &state->engine->resource_manager);
+    main_menu_widget_init(&main_menu_state->main_menu_widget, main_menu_state, state->arena, &state->engine->resource_manager);
     user_interface_push_widget(&main_menu_state->user_interface, &main_menu_state->main_menu_widget);
 }
 

@@ -4,12 +4,15 @@
 #include "engine/state.h"
 #include "engine/user_interface.h"
 
+typedef struct MainMenuState MainMenuState;
 typedef struct MainMenuWidget
 {
     CanvasControl base;
     VerticalStackControl stack;
     ImageControl play_img;
     ImageControl quit_img;
+
+    MainMenuState *main_menu_state;
 } MainMenuWidget;
 
 typedef struct MainMenuState
