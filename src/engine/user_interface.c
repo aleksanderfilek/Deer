@@ -130,7 +130,41 @@ void horizontal_stack_update_transform(Control *control)
     }
 }
 
+static void canvas_updade_hover_state(Control *control, const Vec2f *mouse_position);
+static void default_updade_hover_state(Control *control, const Vec2f *mouse_position);
+
+typedef void (*UpdateHoverStateFunc)(Control*, const Vec2f*);
+static const UpdateHoverStateFunc update_hover_state_funcs[] = {
+    canvas_updade_hover_state,
+    canvas_updade_hover_state,
+    canvas_updade_hover_state,
+    default_updade_hover_state,
+    default_updade_hover_state
+};
+
+
 static void control_updade_hover_state(Control *control, const Vec2f *mouse_position)
+{
+    assert(control != 0);
+    assert(control->type < CONTROL_TYPE_COUNT);
+    assert(mouse_position != 0);
+
+    update_hover_state_funcs[(int)control->type](control, mouse_position);
+}
+
+static void canvas_updade_hover_state(Control *control, const Vec2f *mouse_position)
+{
+    default_updade_hover_state(control, mouse_position);
+
+    // TODO: propagate unhover when this control unhovers and don't call control_updade_hover_state
+    CanvasControl *canvas_control = (CanvasControl*)control;
+    for(uint32_t i = 0; i < canvas_control->children_count; ++i) 
+    {
+        control_updade_hover_state(canvas_control->children[i], mouse_position);
+    }
+}
+
+static void default_updade_hover_state(Control *control, const Vec2f *mouse_position)
 {
     const Aabb area = (Aabb){ 
         .min = control->absolute_position,
