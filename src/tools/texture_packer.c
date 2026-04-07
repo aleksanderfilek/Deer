@@ -176,8 +176,10 @@ static void convert_image(const char* filepath, const Image* image, const ImageC
     bufferSize += sizeof(uint32_t);
     bufferSize += sizeof(uint32_t);
 
-    uint8_t* buffer = malloc(header_size + bufferSize);
-    memset(buffer, 0, header_size + bufferSize);
+    const size_t total_size = header_size + bufferSize;
+
+    uint8_t* buffer = malloc(total_size);
+    memset(buffer, 0, total_size);
     
     char filename[256];
     get_filename(filepath, filename, sizeof(filename));
@@ -204,7 +206,7 @@ static void convert_image(const char* filepath, const Image* image, const ImageC
     if(file == NULL) {
         return;
     }
-    fwrite(buffer, bufferSize, sizeof(uint8_t), file);
+    fwrite(buffer, total_size, sizeof(uint8_t), file);
     fclose(file);
 
     free(buffer);

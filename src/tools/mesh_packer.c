@@ -215,7 +215,9 @@ static void saveMeshToFile(const char* filepath, const Mesh_t* mesh) {
     bufferSize += sizeof(uint32_t);
     bufferSize += indicesCount * sizeof(Vec2f_t);
 
-    uint8_t* buffer = malloc(header_size + bufferSize);
+    const size_t total_size = header_size + bufferSize;
+
+    uint8_t* buffer = malloc(total_size);
     int index = 0;
 
     char filename[256];
@@ -248,7 +250,7 @@ static void saveMeshToFile(const char* filepath, const Mesh_t* mesh) {
     if(file == NULL) {
         return;
     }
-    fwrite(buffer, bufferSize, sizeof(uint8_t), file);
+    fwrite(buffer, total_size, sizeof(uint8_t), file);
     fclose(file);
 
     free(buffer);
