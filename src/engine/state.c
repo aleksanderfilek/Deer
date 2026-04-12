@@ -99,3 +99,18 @@ void state_manager_set_next_state(StateManager *state_manager, const uint32_t ne
 
     state_manager->next_state_id = next_state_id;
 }
+
+Input *state_get_input(StatePtr state)
+{
+    return &((State*)state)->engine->input;
+}
+
+StateManager *state_get_state_manager(StatePtr state)
+{
+    return &((State*)state)->engine->state_manager;
+}
+
+ResourceManager *state_get_resource_manager(StatePtr state)
+{
+    return &((State*)state)->engine->resource_manager;
+}

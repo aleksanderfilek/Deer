@@ -6,7 +6,7 @@
 static void on_play_btn_clicked(void *caller, void *listener)
 {
     MainMenuWidget *widget = (MainMenuWidget*)listener;
-    state_manager_set_next_state(&widget->main_menu_state->state.engine->state_manager, STATE_ID_TEST);
+    state_manager_set_next_state(&widget->main_menu_state->state.engine->state_manager, STATE_ID_BATTLE);
 }
 
 static void on_quit_btn_clicked(void *caller, void *listener)

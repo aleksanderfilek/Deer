@@ -13,10 +13,26 @@ typedef struct State
     Arena *arena;
 } State;
 
-static inline Engine *state_get_engine(void *state)
+typedef void* StatePtr;
+
+static inline Engine *state_get_engine(StatePtr state)
 {
     return ((State*)state)->engine;
 }
+
+static inline Arena* state_get_arena(StatePtr state)
+{
+    return ((State*)state)->arena;
+}
+
+typedef struct Input Input;
+Input* state_get_input(StatePtr state);
+
+typedef struct StateManager StateManager;
+StateManager* state_get_state_manager(StatePtr state);
+
+typedef struct ResourceManager ResourceManager;
+ResourceManager* state_get_resource_manager(StatePtr state);
 
 typedef struct StateDefinition
 {
@@ -46,8 +62,5 @@ void state_manager_set_definitions(StateManager *state_manager, const uint32_t c
 void state_manater_update(StateManager *state_manager, const float elapsed_seconds);
 
 void state_manager_set_next_state(StateManager *state_manager, const uint32_t next_state_id);
-
-// typedef struct ResourceManager ResourceManager;
-// ResourceManager *StaGetResourceManager(const State *state);
 
 #endif

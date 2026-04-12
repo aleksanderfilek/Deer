@@ -1,6 +1,7 @@
 #include "game_main.h"
 
 #include "main_menu.h"
+#include "battle.h"
 #include "test_state.h"
 
 #include "engine/engine.h"
@@ -8,6 +9,7 @@
 
 static const StateDefinition state_defs[] = {
     STATE_DEFINITION(MainMenuState, main_menu_state_start, main_menu_state_end, main_menu_state_tick),
+    STATE_DEFINITION(BattleState, battle_state_start, battle_state_end, battle_state_tick),
     STATE_DEFINITION(TestState, test_state_start, test_state_end, test_state_tick)
 };
 
