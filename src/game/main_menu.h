@@ -9,8 +9,14 @@ typedef struct MainMenuWidget
 {
     CanvasControl base;
     VerticalStackControl stack;
+
+    CanvasControl play_group;
     ImageControl play_img;
+    LabelControl play_label;
+
+    CanvasControl quit_group;
     ImageControl quit_img;
+    LabelControl quit_label;
 
     MainMenuState *main_menu_state;
 } MainMenuWidget;

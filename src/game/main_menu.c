@@ -41,42 +41,93 @@ static void main_menu_widget_init(MainMenuWidget *widget, MainMenuState *main_me
         vertical_stack_control_set_spacing(&widget->stack, 10);
 
         ControlPtr *children = arena_push(arena, 2 * sizeof(ControlPtr));
-        children[0] = &widget->play_img;
-        children[1] = &widget->quit_img;
+        children[0] = &widget->play_group;
+        children[1] = &widget->quit_group;
         canvas_control_set_children(&widget->stack, children, 2);
     }
 
     Texture *texture = resource_manager_find(resource_manager, guid_create("T_Default"));
     assert(texture != 0);
 
+    Font *font = resource_manager_find(resource_manager, guid_create("F_Default"));
+    assert(font);
+
     {
-        control_init(&widget->play_img, CONTROL_TYPE_IMAGE);
-        control_set_transform(&widget->play_img, (ControlTransform){ 
+        control_init(&widget->play_group, CONTROL_TYPE_CANVAS);
+        control_set_transform(&widget->play_group, (ControlTransform){ 
                 .point = (ControlTransformPoint){
                     .height = 30.f
             }});
+        control_set_clicked_event(&widget->play_group, event_create(on_play_btn_clicked, widget));
+
+        ControlPtr *children = arena_push(arena, 2 * sizeof(ControlPtr));
+        children[0] = &widget->play_img;
+        children[1] = &widget->play_label;
+        canvas_control_set_children(&widget->play_group, children, 2);
+
+        control_init(&widget->play_img, CONTROL_TYPE_IMAGE);
+        control_set_horizontal_anchor(&widget->play_img, CONTROL_HORIZONTAL_ANCHOR_STRETCH);
+        control_set_vertical_anchor(&widget->play_img, CONTROL_VERTICAL_ANCHOR_STRETCH);
         image_control_set_sprite(&widget->play_img, (ImageSprite){
                 .texture = texture,
                 .rect = Vec4f(0.f, 0.f, 1.f, 1.f),
                 .color = COLOR_WHITE
             });
 
-        control_set_clicked_event(&widget->play_img, event_create(on_play_btn_clicked, widget));
+        control_init(&widget->play_label, CONTROL_TYPE_LABEL);
+        control_set_horizontal_anchor(&widget->play_label, CONTROL_HORIZONTAL_ANCHOR_STRETCH);
+        control_set_vertical_anchor(&widget->play_label, CONTROL_VERTICAL_ANCHOR_STRETCH);
+        control_set_pivot(&widget->play_label, Vec2f(0.5f, 0.5f));
+        control_set_transform(&widget->play_label, (ControlTransform){ 
+            .point = (ControlTransformPoint){
+                .width = 100.f,
+                .height = 30.f
+        }});
+        label_control_set_text(&widget->play_label, (LabelText){
+            .font = font,
+            .size = 26,
+            .const_str = "PLAY",
+            .color = COLOR_BLACK
+        });
     }
 
     {
-        control_init(&widget->quit_img, CONTROL_TYPE_IMAGE);
-        control_set_transform(&widget->quit_img, (ControlTransform){ 
+        control_init(&widget->quit_group, CONTROL_TYPE_CANVAS);
+        control_set_transform(&widget->quit_group, (ControlTransform){ 
                 .point = (ControlTransformPoint){
                     .height = 30.f
             }});
+        control_set_clicked_event(&widget->quit_group, event_create(on_quit_btn_clicked, widget));
+
+        ControlPtr *children = arena_push(arena, 2 * sizeof(ControlPtr));
+        children[0] = &widget->quit_img;
+        children[1] = &widget->quit_label;
+        canvas_control_set_children(&widget->quit_group, children, 2);
+
+        control_init(&widget->quit_img, CONTROL_TYPE_IMAGE);
+        control_set_horizontal_anchor(&widget->quit_img, CONTROL_HORIZONTAL_ANCHOR_STRETCH);
+        control_set_vertical_anchor(&widget->quit_img, CONTROL_VERTICAL_ANCHOR_STRETCH);
         image_control_set_sprite(&widget->quit_img, (ImageSprite){
                 .texture = texture,
                 .rect = Vec4f(0.f, 0.f, 1.f, 1.f),
                 .color = COLOR_WHITE
             });
 
-        control_set_clicked_event(&widget->quit_img, event_create(on_quit_btn_clicked, widget));
+        control_init(&widget->quit_label, CONTROL_TYPE_LABEL);
+        control_set_horizontal_anchor(&widget->quit_label, CONTROL_HORIZONTAL_ANCHOR_STRETCH);
+        control_set_vertical_anchor(&widget->quit_label, CONTROL_VERTICAL_ANCHOR_STRETCH);
+        control_set_pivot(&widget->quit_label, Vec2f(0.5f, 0.5f));
+        control_set_transform(&widget->quit_label, (ControlTransform){ 
+            .point = (ControlTransformPoint){
+                .width = 100.f,
+                .height = 30.f
+        }});
+        label_control_set_text(&widget->quit_label, (LabelText){
+            .font = font,
+            .size = 26,
+            .const_str = "QUIT",
+            .color = COLOR_BLACK
+        });
     }
 }
 

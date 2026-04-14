@@ -93,6 +93,9 @@ DEFINE_GUID_GETTER(texture_get_type_id, texture)
 void* texture_load(const uint8_t *data, const uint32_t size, Arena *arena, const ResourceManager *resource_manager);
 void texture_unload(void *resource);
 void texture_bind(const Texture *texture, const int slot_id);
+Vec2f texture_get_sprite_size_normalized(const Texture *texture);
+Vec4f texture_get_sprite_rect(const Texture *texture, const uint32_t spriteIndex);
+Vec4f texture_get_sprite_rect_2d(const Texture *texture, const Vec2i spriteCoords);
 
 typedef enum MeshBufferType 
 {

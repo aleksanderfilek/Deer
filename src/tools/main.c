@@ -2,6 +2,7 @@
 #include "group_packer.h"
 #include "shader_packer.h"
 #include "mesh_packer.h"
+#include "font_packer.h"
 
 #include "engine/hashmap.h"
 
@@ -35,11 +36,12 @@ int main(int argc, char* argv[])
 
     Arena arena = arena_init(MB(1));
 
-    Hashmap_PackFunc pack_hashmap = hashmap_create_PackFunc(4, &arena);
+    Hashmap_PackFunc pack_hashmap = hashmap_create_PackFunc(5, &arena);
     hashmap_add_PackFunc(&pack_hashmap, guid_create("png"), pack_texture);
     hashmap_add_PackFunc(&pack_hashmap, guid_create("pack"), pack_group);
     hashmap_add_PackFunc(&pack_hashmap, guid_create("glsl"), pack_shader);
     hashmap_add_PackFunc(&pack_hashmap, guid_create("obj"), pack_mesh);
+    hashmap_add_PackFunc(&pack_hashmap, guid_create("ttf"), pack_font);
 
     PackFunc* func = hashmap_find_PackFunc(&pack_hashmap, guid_create(extension));
     if(func == 0)

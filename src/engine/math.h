@@ -42,6 +42,7 @@ typedef struct Vec2f
 
 #define Vec2f(X, Y) (Vec2f){ .x = X, .y = Y }
 #define Vec2f_Zero Vec2f(0.f, 0.f)
+#define Vec2i_to_f(VEC) Vec2f((float)VEC.x, (float)VEC.y)
 
 static inline Vec2f add_v2f(const Vec2f a, const Vec2f b)
 {

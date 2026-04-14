@@ -6,6 +6,7 @@
 
 #include "engine/engine.h"
 #include "engine/memory.h"
+#include "glex/glew.h"
 
 static const StateDefinition state_defs[] = {
     STATE_DEFINITION(MainMenuState, main_menu_state_start, main_menu_state_end, main_menu_state_tick),
@@ -37,6 +38,9 @@ SDL_AppResult game_init(void **appstate, int argc, char *argv[])
 
     state_manager_set_definitions(&engine->state_manager, sizeof(state_defs)/sizeof(StateDefinition), state_defs);
     state_manager_set_next_state(&engine->state_manager, STATE_ID_MAIN_MENU);
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);  
 
     return SDL_APP_CONTINUE;
 }

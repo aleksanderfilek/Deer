@@ -382,6 +382,44 @@ void texture_bind(const Texture *texture, const int slot_id)
     glCheckError();
 }
 
+Vec2f texture_get_sprite_size_normalized(const Texture *texture)
+{
+    assert(texture != 0);
+
+    return Vec2f(
+        (float)texture->sprite_size.x / (float)texture->size.x,
+        (float)texture->sprite_size.y / (float)texture->size.y
+    );
+}
+
+Vec4f texture_get_sprite_rect(const Texture *texture, const uint32_t spriteIndex) 
+{
+    assert(texture != 0);
+
+    const uint32_t maxColumns = texture->size.x / texture->sprite_size.x;
+
+    const uint32_t col = spriteIndex % maxColumns;
+    const uint32_t row = spriteIndex / maxColumns;
+
+    return texture_get_sprite_rect_2d(texture, Vec2i(col, row));
+}
+
+Vec4f texture_get_sprite_rect_2d(const Texture *texture, const Vec2i spriteCoords)
+{
+    assert(texture != 0);
+
+    const float minx = (float)(spriteCoords.x * texture->sprite_size.x) / (float)texture->size.x;
+    const float miny = (float)(spriteCoords.y * texture->sprite_size.y) / (float)texture->size.y;
+    const Vec2f size = texture_get_sprite_size_normalized(texture);
+
+    return (Vec4f) {
+        .x = minx,
+        .y = miny,
+        .z = size.x,
+        .w = size.y
+    };
+}
+
 static void mesh_create(Mesh *mesh, const int *indices, const uint32_t indices_count, const MeshBuffer *buffers, const uint32_t buffers_count)
 {
     int buffer_size = 0;

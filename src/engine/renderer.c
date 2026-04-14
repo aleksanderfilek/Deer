@@ -9,13 +9,14 @@
 
 #include <assert.h>
 
-void renderer_init(Renderer *renderer, Arena *arena, const uint32_t instance_data_size, const uint32_t instance_buffer_capacity)
+void renderer_init(Renderer *renderer, Arena *arena, const uint32_t instance_data_size, const uint32_t instance_buffer_capacity, const bool sort)
 {
     assert(renderer != 0);
 
     renderer->arena = arena;
     renderer->instance_buffer_capacity = instance_buffer_capacity;
     renderer->instance_data_size = instance_data_size;
+    renderer->sort = sort;
     renderer->cmd_head = 0;
     renderer->cmd_tail = 0;
 
@@ -101,7 +102,10 @@ void renderer_render(Renderer *renderer)
 {
     assert(renderer != 0);
 
-    sort_cmds(renderer);
+    if(renderer->sort)
+    {
+        sort_cmds(renderer);
+    }
 
     RenderCmdListElement* current_cmd_element = renderer->cmd_head;
     if(current_cmd_element == 0)

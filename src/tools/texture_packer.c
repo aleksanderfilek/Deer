@@ -206,7 +206,7 @@ static void convert_image(const char* filepath, const Image* image, const ImageC
     if(file == NULL) {
         return;
     }
-    fwrite(buffer, total_size, sizeof(uint8_t), file);
+    fwrite(buffer, sizeof(uint8_t), total_size, file);
     fclose(file);
 
     free(buffer);

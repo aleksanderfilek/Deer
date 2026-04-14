@@ -10,7 +10,7 @@ void test_state_start(State *state)
 {
     TestState *test_state = (TestState*)state;
     camera_init(&test_state->camera, state->engine);
-    renderer_init(&test_state->renderer, state->arena, sizeof(RenderInstanceData), 10);
+    renderer_init(&test_state->renderer, state->arena, sizeof(RenderInstanceData), 10, true);
 
     test_state->shader = resource_manager_find(
         &state->engine->resource_manager,

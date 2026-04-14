@@ -4,6 +4,7 @@
 #include "math.h"
 
 #include <stdint.h>
+#include <stdbool.h>
 
 typedef struct Shader Shader;
 typedef struct Texture Texture;
@@ -32,12 +33,13 @@ typedef struct Renderer
     uint32_t instance_buffer_id;
     uint32_t instance_buffer_capacity;
     uint32_t instance_data_size;
+    bool sort;
     Aabb frustrum;
     RenderCmdListElement *cmd_head;
     RenderCmdListElement *cmd_tail;
 } Renderer;
 
-void renderer_init(Renderer *renderer, Arena *arena, const uint32_t instance_data_size, const uint32_t instance_buffer_capacity);
+void renderer_init(Renderer *renderer, Arena *arena, const uint32_t instance_data_size, const uint32_t instance_buffer_capacity, const bool sort);
 void renderer_deinit(Renderer *renderer);
 void renderer_push_cmd(Renderer *renderer, const RenderCmd *cmd);
 void renderer_render(Renderer *renderer);

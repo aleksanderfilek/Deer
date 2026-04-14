@@ -305,7 +305,7 @@ void control_set_transform(ControlPtr control, const ControlTransform transform)
 
 void control_set_pivot(ControlPtr control, const Vec2f pivot)
 {
-    assert(pivot.x > 0.f && pivot.x <= 1.f && pivot.y > 0.f && pivot.y <= 1.f);
+    assert(pivot.x >= 0.f && pivot.x <= 1.f && pivot.y >= 0.f && pivot.y <= 1.f);
 
     Control *casted_control = control;
     casted_control->pivot = pivot;
@@ -390,7 +390,33 @@ void image_render(const Control* control, UIRenderer *renderer)
 
 void label_render(const Control* control, UIRenderer *renderer)
 {
+    const LabelControl* label = (LabelControl*)control;
+    if(label->text.const_str == 0) 
+    {
+        return;
+    }
 
+    const uint32_t textLength = strlen(label->text.const_str);
+    
+    const float scale = (float)label->text.size / (float)label->text.font->size;
+
+    Vec2f position = control->absolute_position;
+    const Vec2f size = mul_scalar_v2f(Vec2i_to_f(label->text.font->texture.sprite_size), scale);
+    for(uint32_t i = 0; i < textLength; ++i) 
+    {
+        const char character = label->text.const_str[i];
+        const Vec4f spriteRect = texture_get_sprite_rect(&label->text.font->texture, (uint32_t)character);
+
+        uirenderer_push_cmd(
+            renderer, 
+            &label->text.font->texture, 
+            position,
+            size,
+            spriteRect, 
+            label->text.color);
+
+        position.x += font_get_char_advance(label->text.font, character) * scale;
+    }
 }
 
 void canvas_control_set_children(ControlPtr canvas, ControlPtr *children, const uint32_t count)
@@ -495,7 +521,7 @@ void user_interface_init(UserInterface *user_interface, Engine *engine, Arena *a
     user_interface->window_size = user_interface->engine->window.config.size;
 
     // render_target_create(user_interface->window_size, false);
-    renderer_init(&user_interface->renderer.basic_renderer, user_interface->arena, sizeof(UIRenderInstanceData), 100);
+    renderer_init(&user_interface->renderer.basic_renderer, user_interface->arena, sizeof(UIRenderInstanceData), 100, false);
 
     user_interface->renderer.shader = resource_manager_find(
         &engine->resource_manager,
