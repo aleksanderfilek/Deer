@@ -70,9 +70,9 @@ void window_handle_event(Window *window, const SDL_Event *event)
 void window_clear(Window *window)
 {
     assert(window != NULL);
-    glClearColor((float)window->config.backgroundColor.r / 255.f,
-                (float)window->config.backgroundColor.g / 255.f,
-                (float)window->config.backgroundColor.b / 255.f,
+    glClearColor(window->config.backgroundColor.r,
+                window->config.backgroundColor.g,
+                window->config.backgroundColor.b,
                 1.f);
     glClear(GL_COLOR_BUFFER_BIT);
 }

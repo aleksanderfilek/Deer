@@ -25,7 +25,7 @@ SDL_AppResult game_init(void **appstate, int argc, char *argv[])
         .title = "Deer",
         .size = {1280, 720},
         .minimumSize = {640, 480},
-        .backgroundColor = COLOR(0x21,0x21,0x21,0xFF),
+        .backgroundColor = COLOR(0.08f, 0.08f, 0.08f, 1.f),
         .fullscreenEnabled = false
     };
 
