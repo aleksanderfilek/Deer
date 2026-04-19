@@ -587,8 +587,16 @@ void user_interface_pop_widget(UserInterface *user_interface, const ControlPtr w
 
     WidgetListElement *widget_list_element = user_interface->widget_tail;
 
-    user_interface->widget_tail->previous->next = 0;
-    user_interface->widget_head =  user_interface->widget_tail->previous;
+    if(user_interface->widget_tail->previous != 0)
+    {
+        user_interface->widget_tail->previous->next = 0;
+    }
+
+    user_interface->widget_tail =  user_interface->widget_tail->previous;
+    if(user_interface->widget_tail == 0)
+    {
+        user_interface->widget_head = 0;
+    }
 
     arena_pop(user_interface->arena, widget_list_element);
 }
