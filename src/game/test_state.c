@@ -3,6 +3,7 @@
 
 typedef struct RenderInstanceData
 {
+    Vec4f rect;
     Vec2f position;
 } RenderInstanceData;
 
@@ -26,6 +27,12 @@ void test_state_start(State *state)
         &state->engine->resource_manager,
         guid_create("T_Szafka"));
     assert(test_state->texture != 0);
+
+    test_state->anim_idle = resource_manager_find(
+        &state->engine->resource_manager,
+        guid_create("A_Stickman_Idle"));
+    assert(test_state->anim_idle != 0);
+
 
     user_interface_init(&test_state->user_interface, state->engine, state->arena);
 
@@ -52,6 +59,8 @@ void test_state_start(State *state)
     canvas_control_set_children(canvas, children, 1);
 
     user_interface_push_widget(&test_state->user_interface, canvas);
+
+    animation_player_play(&test_state->anim_player, test_state->anim_idle, true, EVENT_NONE);
 }
 
 void test_state_end(State *state)
@@ -66,15 +75,20 @@ void test_state_tick(State *state, const float elapsedSeconds)
 {
     TestState *test_state = (TestState*)state;
     
+    animation_player_tick(&test_state->anim_player, elapsedSeconds);
+
     user_interface_update(&test_state->user_interface);
+
+    AnimationRenderData render_data = animation_player_get_render_data(&test_state->anim_player);
 
     RenderCmd cmd;
     cmd.shader = test_state->shader;
     cmd.mesh = test_state->mesh;
-    cmd.texture = test_state->texture;
+    cmd.texture = render_data.texture;
     cmd.count = 1;
 
     RenderInstanceData instance = {
+        .rect = render_data.rect,
         .position = Vec2f(0.f, 0.f)
     };
 

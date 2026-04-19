@@ -4,3 +4,5 @@ bin/T_Default.ted
 bin/S_Sprite.ted
 bin/M_Plane.ted
 bin/T_Szafka.ted
+bin/T_Stickman.ted
+bin/A_Stickman_Idle.ted

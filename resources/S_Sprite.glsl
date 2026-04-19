@@ -10,6 +10,7 @@ layout (std140, binding = 1) uniform Camera
 };
 
 struct PerObjectData {
+    vec4 Rect;
     vec2 Pos;
 };
 
@@ -23,7 +24,12 @@ out vec2 texCoords;
 void main()
 {
     gl_Position = PerspectiveViewMat * (vec4(o[gl_InstanceID].Pos, 0.0, 0.0) + vec4(position, 1.0));
-    texCoords = uvs;
+
+    vec4 rect = o[gl_InstanceID].Rect;
+    vec2 coords;
+    coords.x = uvs.x * rect.z + rect.x;
+    coords.y = uvs.y * rect.w + rect.y;
+    texCoords = coords;
 }
 
 #fragment

@@ -14,6 +14,10 @@ typedef struct MainMenuWidget
     ImageControl play_img;
     LabelControl play_label;
 
+    CanvasControl test_group;
+    ImageControl test_img;
+    LabelControl test_label;
+
     CanvasControl quit_group;
     ImageControl quit_img;
     LabelControl quit_label;

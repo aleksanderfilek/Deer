@@ -1,6 +1,7 @@
 #ifndef TEST_STATE_H_
 #define TEST_STATE_H_
 
+#include "engine/animation.h" 
 #include "engine/camera.h"
 #include "engine/state.h"
 #include "engine/renderer.h"
@@ -19,6 +20,9 @@ typedef struct TestState
     Shader *shader;
     Mesh *mesh;
     Texture *texture;
+
+    AnimationPlayer anim_player;
+    Animation *anim_idle;
 
     UserInterface user_interface;
 } TestState;

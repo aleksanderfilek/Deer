@@ -1,4 +1,5 @@
 #include "resources.h"
+#include "animation.h"
 #include "byte_ops.h"
 #include "qoi.h"
 
@@ -63,11 +64,12 @@ void resource_manager_init(ResourceManager *resource_manager, Arena *arena)
 {
     assert(resource_manager != 0);
 
-    ResourceDefPack *def_pack = resource_manager_add_def_pack(resource_manager, 4, arena);
+    ResourceDefPack *def_pack = resource_manager_add_def_pack(resource_manager, 5, arena);
     resource_def_pack_add(def_pack, texture_get_type_id(),  RESOURCE_DEF(texture_load, texture_unload));
     resource_def_pack_add(def_pack, mesh_get_type_id(),  RESOURCE_DEF(mesh_load, mesh_unload));
     resource_def_pack_add(def_pack, shader_get_type_id(),  RESOURCE_DEF(shader_load, shader_unload));
     resource_def_pack_add(def_pack, font_get_type_id(),  RESOURCE_DEF(font_load, font_unload));
+    resource_def_pack_add(def_pack, animation_get_type_id(),  RESOURCE_DEF(animation_load, animaton_unload));
 }
 
 void resource_manager_deinit(ResourceManager *resource_manager)
@@ -628,4 +630,25 @@ void font_unload(void *resource)
 uint32_t font_get_char_advance(const Font *font, const uint32_t character)
 {
     return font->characters[character].advance;
+}
+
+void *animation_load(const uint8_t *data, const uint32_t size, Arena *arena, const ResourceManager *resource_manager)
+{
+    Animation* animation = arena_push(arena, sizeof(Animation));
+    
+    int index = 0;
+    
+    const uint32_t textureId = read_uint32(data, &index);
+    animation->texture = resource_manager_find(resource_manager, textureId);
+    assert(animation->texture != 0);
+    animation->frame_time = read_float(data, &index);
+    animation->sprite_ids_count = read_uint32(data, &index);
+    animation->sprite_ids = arena_push(arena, animation->sprite_ids_count * sizeof(uint32_t));
+    read_ptr(data, &index, (uint8_t*)animation->sprite_ids, animation->sprite_ids_count * sizeof(uint32_t));
+
+    return animation;
+}
+
+void animaton_unload(void *resource)
+{
 }

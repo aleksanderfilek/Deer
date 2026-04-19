@@ -1,4 +1,4 @@
-RES_EXT := png obj glsl pack ttf
+RES_EXT := png obj glsl pack ttf anim
 RES := $(foreach ext,$(RES_EXT),$(wildcard *.$(ext)))
 
 TOOL := ../bin/tool.exe

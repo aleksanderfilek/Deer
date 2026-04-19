@@ -158,5 +158,8 @@ void font_unload(void *resource);
 
 uint32_t font_get_char_advance(const Font *font, const uint32_t character);
 
+DEFINE_GUID_GETTER(animation_get_type_id, animation)
+void* animation_load(const uint8_t *data, const uint32_t size, Arena *arena, const ResourceManager *resource_manager);
+void animaton_unload(void *resource);
 
 #endif
